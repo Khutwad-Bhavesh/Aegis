@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S26 Vault</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial;
+            background: linear-gradient(135deg, #eef2f7, #dbe5f1);
+            color: #1f2937;
+            min-height: 100vh;
+            padding: 24px;
+            opacity: 0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: #0a3d62;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: #4b5563;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 14px;
+            color: #2563eb;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        textarea {
+            width: 100%;
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            color: #111827;
+            padding: 12px;
+            font-size: 14px;
+            min-height: 120px;
+            font-family: monospace;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 5px rgba(37, 99, 235, 0.3);
+        }
+
+        button {
+            margin-top: 12px;
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .output-box {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 13px;
+            min-height: 80px;
+            margin-top: 12px;
+        }
+
+        .entity-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 3px;
+        }
+
+        .tag-PER {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .tag-EMAIL {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .tag-PHONE {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .tag-AADHAAR {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .tag-PAN {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .tag-ORG {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .tag-LOC {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .log-entry {
+            padding: 8px 10px;
+            border-left: 3px solid #d1d5db;
+            margin-bottom: 8px;
+            font-size: 12px;
+            border-radius: 0 6px 6px 0;
+            background: #f9fafb;
+        }
+
+        .log-entry.flagged {
+            border-left-color: #dc2626;
+        }
+
+        .log-entry.safe {
+            border-left-color: #16a34a;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .dot-green {
+            background: #16a34a;
+        }
+
+        .dot-red {
+            background: #dc2626;
+        }
+
+        .full-width {
+            grid-column: 1/-1;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            border: 1px dashed #9ca3af;
+            border-radius: 8px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .file-label:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .mode-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        .mode-row span {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .mode-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 0;
+            width: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Aegis</h1>
+        <p>AI-Powered Sensitive Data Detection &amp; Masking</p>
+    </header>
+
+    <div class="grid">
+
+        <div class="card">
+            <h2>Input</h2>
+            <textarea id="input-text" placeholder="Paste text here..."></textarea>
+            <label class="file-label" for="file-input">Upload file</label>
+            <input type="file" id="file-input" />
+
+            <!-- BUG FIX: Masking mode buttons now placed correctly in the body -->
+            <div class="mode-row">
+                <span>Masking mode:</span>
+                <button id="btn-smart" class="mode-btn" onclick="setMode('smart')">Smart</button>
+                <button id="btn-generic" class="mode-btn" onclick="setMode('generic')">Generic</button>
+            </div>
+
+            <button onclick="analyze()">Analyze &amp; Mask</button>
+        </div>
+
+        <div class="card">
+            <h2>Masked Output</h2>
+            <div class="output-box" id="masked-output">Output here...</div>
+            <h2 style="margin-top:16px">Detected Entities</h2>
+            <div id="entity-tags"></div>
+        </div>
+
+        <div class="card full-width">
+            <h2>Live Audit Log</h2>
+            <div id="audit-log">
+                <div class="log-entry safe">waiting...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const DETECTOR_URL = "http://localhost:8000";
+        const ANOMALY_URL = "http://localhost:8002";
+
+        // BUG FIX: Declare MASK_MODE at top scope, before any function that uses it
+        let MASK_MODE = "smart";
+
+        function setMode(mode) {
+            MASK_MODE = mode;
+            const smartBtn = document.getElementById("btn-smart");
+            const genericBtn = document.getElementById("btn-generic");
+
+            smartBtn.style.background = mode === "smart" ? "#1a56db" : "white";
+            smartBtn.style.color = mode === "smart" ? "white" : "#1a56db";
+            smartBtn.style.border = mode === "smart" ? "none" : "1px solid #1a56db";
+            genericBtn.style.background = mode === "generic" ? "#1a56db" : "white";
+            genericBtn.style.color = mode === "generic" ? "white" : "#1a56db";
+            genericBtn.style.border = mode === "generic" ? "none" : "1px solid #1a56db";
+        }
+
+        // BUG FIX: Single definition of analyze() — removed the duplicate early version
+        async function analyze() {
+            const text = document.getElementById("input-text").value.trim();
+            if (!text) return;
+
+            document.getElementById("masked-output").textContent = "Analyzing...";
+            document.getElementById("entity-tags").innerHTML = "";
+
+            try {
+                const res = await fetch(`${DETECTOR_URL}/analyze`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text, mode: MASK_MODE })
+                });
+                const data = await res.json();
+
+                document.getElementById("masked-output").textContent = data.masked;
+
+                const tagBox = document.getElementById("entity-tags");
+                data.entities.forEach(e => {
+                    const span = document.createElement("span");
+                    span.className = `entity-tag tag-${e.entity}`;
+                    span.textContent = `${e.entity}: ${e.word}`;
+                    tagBox.appendChild(span);
+                });
+
+                await fetch(`${ANOMALY_URL}/analyze`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user: "demo_user",
+                        action: "text_analysis",
+                        entities: data.entities.map(e => e.entity)
+                    })
+                }).catch(() => { });
+
+                refreshLogs();
+
+            } catch (err) {
+                document.getElementById("masked-output").textContent =
+                    "Error: detector service not reachable.";
+            }
+        }
+
+        async function refreshLogs() {
+            try {
+                const res = await fetch(`${ANOMALY_URL}/logs`);
+                const logs = await res.json();
+                const box = document.getElementById("audit-log");
+
+                box.innerHTML = logs.slice(0, 10).map(log => {
+                    const cls = log.flagged ? "flagged" : "safe";
+                    const dot = log.flagged ? "dot-red" : "dot-green";
+                    const time = new Date(log.timestamp * 1000).toLocaleTimeString();
+                    return `
+        <div class="log-entry ${cls}">
+          <span class="status-dot ${dot}"></span>
+          ${log.user} — ${log.action}
+          <span style="float:right">${time}</span>
+        </div>`;
+                }).join("");
+
+            } catch { }
+        }
+
+        document.getElementById("file-input").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const text = await file.text();
+            document.getElementById("input-text").value = text;
+        });
+
+        setInterval(refreshLogs, 5000);
+        refreshLogs();
+
+        // BUG FIX: Removed stray "D" character that was after the closing brace
+        window.onload = () => {
+            document.body.style.transition = "opacity 1s";
+            document.body.style.opacity = 1;
+
+            // Initialize button styles on load
+            setMode("smart");
+        };
+    </script>
+
+</body>
+
+</html>
